@@ -1,0 +1,249 @@
+{
+ "today": "2026-09-24",
+ "objects": [
+  {
+   "id": "school",
+   "name": "Школа на 900 мест",
+   "due": "2027-08-15",
+   "blocks": [
+    {
+     "id": "А",
+     "floors": 3,
+     "plan": {
+      "columns": 21,
+      "slab": 190,
+      "masonry": 124,
+      "windows": 42,
+      "plaster": 1240,
+      "screed": 900
+     },
+     "roof": 972
+    },
+    {
+     "id": "Б",
+     "floors": 3,
+     "plan": {
+      "columns": 21,
+      "slab": 190,
+      "masonry": 124,
+      "windows": 42,
+      "plaster": 1240,
+      "screed": 900
+     },
+     "roof": 972
+    },
+    {
+     "id": "В",
+     "floors": 3,
+     "plan": {
+      "columns": 15,
+      "slab": 127,
+      "masonry": 94,
+      "windows": 28,
+      "plaster": 860,
+      "screed": 600
+     },
+     "roof": 648
+    },
+    {
+     "id": "спортзал",
+     "floors": 1,
+     "plan": {
+      "columns": 45,
+      "masonry": 243,
+      "windows": 20,
+      "plaster": 1700,
+      "screed": 820
+     },
+     "roof": 864
+    }
+   ],
+   "done": {
+    "А": {
+     "columns": [
+      21,
+      21,
+      21
+     ],
+     "slab": [
+      190,
+      190,
+      190
+     ],
+     "masonry": [
+      124,
+      124,
+      124
+     ],
+     "windows": [
+      42,
+      42,
+      18
+     ],
+     "plaster": [
+      1240,
+      380,
+      0
+     ],
+     "roof": 972
+    },
+    "Б": {
+     "columns": [
+      21,
+      21,
+      21
+     ],
+     "slab": [
+      190,
+      190,
+      190
+     ],
+     "masonry": [
+      124,
+      76,
+      0
+     ]
+    },
+    "В": {
+     "columns": [
+      15,
+      15,
+      0
+     ],
+     "slab": [
+      127,
+      127,
+      0
+     ],
+     "masonry": [
+      94,
+      30,
+      0
+     ]
+    },
+    "спортзал": {
+     "columns": [
+      45
+     ],
+     "masonry": [
+      96
+     ],
+     "roof": 0
+    }
+   },
+   "schedule": [
+    {
+     "block": "Б",
+     "floor": 2,
+     "kind": "masonry",
+     "end": "2026-09-14"
+    },
+    {
+     "block": "Б",
+     "floor": 3,
+     "kind": "masonry",
+     "end": "2026-09-20"
+    },
+    {
+     "block": "В",
+     "floor": 2,
+     "kind": "masonry",
+     "end": "2026-09-28"
+    },
+    {
+     "block": "В",
+     "floor": 3,
+     "kind": "columns",
+     "end": "2026-09-23"
+    },
+    {
+     "block": "спортзал",
+     "floor": 1,
+     "kind": "masonry",
+     "end": "2026-09-27"
+    },
+    {
+     "block": "А",
+     "floor": 3,
+     "kind": "windows",
+     "end": "2026-09-29"
+    }
+   ]
+  },
+  {
+   "id": "tower",
+   "name": "Бизнес-центр, 16 этажей",
+   "due": "2027-11-30",
+   "blocks": [
+    {
+     "id": "башня",
+     "floors": 16,
+     "plan": {
+      "columns": 34,
+      "slab": 210,
+      "masonry": 88,
+      "facade": 640
+     },
+     "roof": 720
+    }
+   ],
+   "done": {
+    "башня": {
+     "columns": [
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34
+     ],
+     "slab": [
+      210,
+      210,
+      210,
+      210,
+      210,
+      210,
+      210,
+      210,
+      210,
+      210
+     ],
+     "masonry": [
+      88,
+      88,
+      88,
+      88,
+      88,
+      88
+     ],
+     "facade": [
+      640,
+      640,
+      640,
+      640
+     ]
+    }
+   },
+   "schedule": [
+    {
+     "block": "башня",
+     "floor": 11,
+     "kind": "slab",
+     "end": "2026-09-26"
+    },
+    {
+     "block": "башня",
+     "floor": 7,
+     "kind": "masonry",
+     "end": "2026-09-28"
+    }
+   ]
+  }
+ ]
+}

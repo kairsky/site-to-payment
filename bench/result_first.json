@@ -1,0 +1,13 @@
+{
+ "docs": 120,
+ "fields": 2532,
+ "fields_ok": 2498,
+ "planted": 48,
+ "caught": 45,
+ "clean": 72,
+ "clean_ok": 67,
+ "asked": 3,
+ "false": 2,
+ "sec": 5.71,
+ "wall": 343.9
+}

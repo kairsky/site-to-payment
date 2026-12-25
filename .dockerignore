@@ -1,0 +1,14 @@
+.venv
+.pytest_cache
+**/__pycache__
+web/node_modules
+web/tmp
+bench
+models
+data/day/files
+data/voice
+out
+.env
+.git
+web/dist
+web/personal

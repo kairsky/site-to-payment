@@ -1,0 +1,530 @@
+[
+ {
+  "id": "s2pDocuments0001",
+  "name": "Документы: от подрядчика до 1С",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "content": "## Документ пришёл\nФайл читает модель, сверяет программа, спорное решает человек",
+     "width": 1920,
+     "height": 560,
+     "color": 7
+    },
+    "id": "s2p-note-0",
+    "name": "Заметка 0",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -80,
+     -140
+    ]
+   },
+   {
+    "parameters": {
+     "content": "## Каждый день в 18:00\nРеестр и платёжки ложатся в папку бухгалтерии",
+     "width": 1000,
+     "height": 420,
+     "color": 4
+    },
+    "id": "s2p-note-1",
+    "name": "Заметка 1",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -80,
+     480
+    ]
+   },
+   {
+    "parameters": {
+     "path": "document",
+     "formTitle": "Документ от подрядчика",
+     "formDescription": "Акт, счёт или накладная: PDF, фото с телефона или Excel",
+     "formFields": {
+      "values": [
+       {
+        "fieldLabel": "Документ",
+        "fieldName": "file",
+        "fieldType": "file",
+        "multipleFiles": false,
+        "acceptFileTypes": ".pdf,.jpg,.jpeg,.png,.xlsx",
+        "requiredField": true
+       }
+      ]
+     },
+     "responseMode": "lastNode",
+     "options": {
+      "appendAttribution": false,
+      "buttonLabel": "Проверить",
+      "customCss": ":root{--font-family:'Segoe UI',sans-serif;--color-background:#f4f2ed;--color-submit-btn-bg:#16181b;--color-header:#16181b}"
+     }
+    },
+    "id": "s2p-03",
+    "name": "Форма: загрузить файл",
+    "type": "n8n-nodes-base.formTrigger",
+    "typeVersion": 2.5,
+    "position": [
+     0,
+     60
+    ],
+    "webhookId": "document"
+   },
+   {
+    "parameters": {
+     "format": "resolved",
+     "options": {
+      "customEmailConfig": "[\"UNSEEN\"]"
+     }
+    },
+    "id": "s2p-04",
+    "name": "Почта: новое письмо",
+    "type": "n8n-nodes-base.emailReadImap",
+    "typeVersion": 2,
+    "position": [
+     0,
+     250
+    ],
+    "disabled": true
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://app:8777/api/docs",
+     "sendBody": true,
+     "contentType": "multipart-form-data",
+     "bodyParameters": {
+      "parameters": [
+       {
+        "parameterType": "formBinaryData",
+        "name": "file",
+        "inputDataFieldName": "file"
+       }
+      ]
+     },
+     "options": {
+      "timeout": 180000
+     }
+    },
+    "id": "s2p-05",
+    "name": "Прочитать и сверить",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     60
+    ]
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "ok",
+        "leftValue": "={{ $json.verdict.status }}",
+        "rightValue": "pay",
+        "operator": {
+         "type": "string",
+         "operation": "equals"
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "id": "s2p-06",
+    "name": "Всё сошлось?",
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     500,
+     60
+    ]
+   },
+   {
+    "parameters": {
+     "operation": "completion",
+     "respondWith": "text",
+     "completionTitle": "Всё сошлось, документ в реестре",
+     "completionMessage": "={{ $json.doc.supplier }}, № {{ $json.doc.number }}: к оплате {{ $json.verdict.pay.toLocaleString('ru-RU') }} ₸",
+     "options": {
+      "customCss": ":root{--font-family:'Segoe UI',sans-serif;--color-background:#f4f2ed;--color-submit-btn-bg:#16181b;--color-header:#16181b}"
+     }
+    },
+    "id": "s2p-07",
+    "name": "В реестр на оплату",
+    "type": "n8n-nodes-base.form",
+    "typeVersion": 2.3,
+    "position": [
+     760,
+     -30
+    ],
+    "webhookId": "s2p-ok"
+   },
+   {
+    "parameters": {
+     "url": "=http://app:8777/api/docs/{{ $json.id }}/letter",
+     "options": {
+      "response": {
+       "response": {
+        "responseFormat": "text",
+        "outputPropertyName": "letter"
+       }
+      }
+     }
+    },
+    "id": "s2p-08",
+    "name": "Письмо поставщику",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     760,
+     170
+    ]
+   },
+   {
+    "parameters": {
+     "operation": "page",
+     "defineForm": "fields",
+     "formFields": {
+      "values": [
+       {
+        "fieldType": "html",
+        "elementName": "letter",
+        "html": "=<div>{{ $json.letter.replaceAll('\\n', '<br>') }}</div><br>"
+       },
+       {
+        "fieldLabel": "Что делаем?",
+        "fieldType": "radio",
+        "requiredField": true,
+        "fieldOptions": {
+         "values": [
+          {
+           "option": "Оплатить подтверждённое"
+          },
+          {
+           "option": "Не платить до ответа"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "options": {
+      "formTitle": "Есть расхождения",
+      "buttonLabel": "Решить",
+      "customCss": ":root{--font-family:'Segoe UI',sans-serif;--color-background:#f4f2ed;--color-submit-btn-bg:#16181b;--color-header:#16181b}"
+     }
+    },
+    "id": "s2p-09",
+    "name": "Решает бухгалтер",
+    "type": "n8n-nodes-base.form",
+    "typeVersion": 2.3,
+    "position": [
+     1000,
+     170
+    ],
+    "webhookId": "s2p-decide"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "=http://app:8777/api/docs/{{ $('Прочитать и сверить').item.json.id }}/decision",
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify({ decision: $json['Что делаем?'].startsWith('Оплатить') ? 'approve' : 'reject', who: 'Бухгалтер' }) }}",
+     "options": {}
+    },
+    "id": "s2p-10",
+    "name": "Записать решение",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     1220,
+     170
+    ]
+   },
+   {
+    "parameters": {
+     "subject": "=По документу № {{ $('Прочитать и сверить').item.json.doc.number }}",
+     "emailFormat": "text",
+     "text": "={{ $('Письмо поставщику').item.json.letter }}",
+     "options": {
+      "appendAttribution": false
+     }
+    },
+    "id": "s2p-11",
+    "name": "Письмо по почте",
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     1440,
+     170
+    ],
+    "disabled": true,
+    "webhookId": "s2p-mail"
+   },
+   {
+    "parameters": {
+     "operation": "completion",
+     "respondWith": "text",
+     "completionTitle": "Решение записано",
+     "completionMessage": "Оно уже в реестре на оплату",
+     "options": {
+      "customCss": ":root{--font-family:'Segoe UI',sans-serif;--color-background:#f4f2ed;--color-submit-btn-bg:#16181b;--color-header:#16181b}"
+     }
+    },
+    "id": "s2p-12",
+    "name": "Готово",
+    "type": "n8n-nodes-base.form",
+    "typeVersion": 2.3,
+    "position": [
+     1660,
+     170
+    ],
+    "webhookId": "s2p-done"
+   },
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "cronExpression",
+        "expression": "0 18 * * 1-6"
+       }
+      ]
+     }
+    },
+    "id": "s2p-13",
+    "name": "Каждый день в 18:00",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     640
+    ]
+   },
+   {
+    "parameters": {
+     "url": "http://app:8777/api/export/register.xlsx",
+     "options": {
+      "response": {
+       "response": {
+        "responseFormat": "file"
+       }
+      }
+     }
+    },
+    "id": "s2p-14",
+    "name": "Реестр Excel",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     580
+    ]
+   },
+   {
+    "parameters": {
+     "operation": "write",
+     "fileName": "=/files/Реестр на оплату {{ $now.toFormat('yyyy-MM-dd') }}.xlsx",
+     "dataPropertyName": "data",
+     "options": {}
+    },
+    "id": "s2p-15",
+    "name": "Реестр в папку",
+    "type": "n8n-nodes-base.readWriteFile",
+    "typeVersion": 1,
+    "position": [
+     520,
+     580
+    ]
+   },
+   {
+    "parameters": {
+     "url": "http://app:8777/api/export/bank.txt",
+     "options": {
+      "response": {
+       "response": {
+        "responseFormat": "file"
+       }
+      }
+     }
+    },
+    "id": "s2p-16",
+    "name": "Платёжки для 1С",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     740
+    ]
+   },
+   {
+    "parameters": {
+     "operation": "write",
+     "fileName": "/files/1c_to_kl.txt",
+     "dataPropertyName": "data",
+     "options": {}
+    },
+    "id": "s2p-17",
+    "name": "Платёжки в папку",
+    "type": "n8n-nodes-base.readWriteFile",
+    "typeVersion": 1,
+    "position": [
+     520,
+     740
+    ]
+   }
+  ],
+  "connections": {
+   "Форма: загрузить файл": {
+    "main": [
+     [
+      {
+       "node": "Прочитать и сверить",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Почта: новое письмо": {
+    "main": [
+     [
+      {
+       "node": "Прочитать и сверить",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Прочитать и сверить": {
+    "main": [
+     [
+      {
+       "node": "Всё сошлось?",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Всё сошлось?": {
+    "main": [
+     [
+      {
+       "node": "В реестр на оплату",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     [
+      {
+       "node": "Письмо поставщику",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Письмо поставщику": {
+    "main": [
+     [
+      {
+       "node": "Решает бухгалтер",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Решает бухгалтер": {
+    "main": [
+     [
+      {
+       "node": "Записать решение",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Записать решение": {
+    "main": [
+     [
+      {
+       "node": "Письмо по почте",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Письмо по почте": {
+    "main": [
+     [
+      {
+       "node": "Готово",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Каждый день в 18:00": {
+    "main": [
+     [
+      {
+       "node": "Реестр Excel",
+       "type": "main",
+       "index": 0
+      },
+      {
+       "node": "Платёжки для 1С",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Реестр Excel": {
+    "main": [
+     [
+      {
+       "node": "Реестр в папку",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Платёжки для 1С": {
+    "main": [
+     [
+      {
+       "node": "Платёжки в папку",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "settings": {
+   "executionOrder": "v1",
+   "timezone": "Asia/Almaty"
+  },
+  "pinData": {},
+  "meta": {},
+  "tags": []
+ }
+]

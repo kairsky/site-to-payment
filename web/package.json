@@ -1,0 +1,18 @@
+{
+  "name": "site-to-payment-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Показ и рабочий стол: одна страница, работает без интернета",
+  "scripts": {
+    "build": "node scripts/build.mjs", "format": "prettier --write src scripts test personal"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geologica": "^5.3.1",
+    "@fontsource-variable/golos-text": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "puppeteer-core": "^26.3.0",
+    "three": "^0.188.0"
+  }
+}
