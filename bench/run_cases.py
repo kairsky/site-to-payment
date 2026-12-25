@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
-from s2p.checks import Contract, Known, check, money, place
+from s2p.checks import Contract, Known, check, place
 from s2p.schema import Doc, Line
 from s2p.site import Site
 

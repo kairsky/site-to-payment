@@ -1,4 +1,4 @@
-import json, sys, time, httpx
+import sys, time, httpx
 
 sys.stdout.reconfigure(encoding="utf-8")
 from pathlib import Path

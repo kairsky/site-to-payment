@@ -170,11 +170,7 @@ class Ask(BaseModel):
 
 @app.post("/api/ask")
 def api_ask(q: Ask):
-    if STATE["store"]:
-        from .ask_sql import ask_database
-
-        dsn = os.environ.get("READER_URL", os.environ["DATABASE_URL"])
-        return ask_database(q.text, dsn)
+    """Вопрос по учебному дню, который идёт на экране показа. Отвечают правила, числа считает программа."""
     d = Day()
     if q.main:
         d.say("school", q.main)
@@ -186,6 +182,28 @@ def api_ask(q: Ask):
     asked = follow(q.text, q.before, d)
     a = (r := answer(asked, d)) and r.as_dict()
     return {"asked": remember(asked, a), **(a or {"intent": None})}
+
+
+class AskBase(BaseModel):
+    text: str
+
+
+@app.post("/api/ask/base")
+def api_ask_base(q: AskBase):
+    """Вопрос к живой базе. Запрос пишет модель, поэтому вместе с ответом отдаём и сам запрос: его видно и можно проверить."""
+    import httpx
+
+    from .ask_sql import ask_database
+
+    store()
+    if not (dsn := os.environ.get("READER_URL")):
+        raise HTTPException(503, "Задайте READER_URL: вопросы ходят в базу только под ролью для чтения")
+    try:
+        return ask_database(q.text, dsn)
+    except httpx.HTTPError as e:
+        raise HTTPException(502, f"Модель не ответила: {type(e).__name__}") from e
+    except ValueError as e:
+        raise HTTPException(422, f"Запрос модели не подошёл: {e}") from e
 
 
 # ---------- документы ----------

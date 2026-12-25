@@ -312,5 +312,31 @@ def test_unsafe_sql(sql):
         safe(sql)
 
 
+def test_base_does_not_change_the_show(monkeypatch):
+    """Показ спрашивает про свой день. Подключённая база не должна менять вид ответа."""
+    from s2p import api
+
+    monkeypatch.setitem(api.STATE, "store", object())
+    a = api.api_ask(api.Ask(text="где мы отстаём"))
+    assert a["intent"] == "late" and a["rows"]
+
+
+def test_base_is_asked_only_as_reader(monkeypatch):
+    from fastapi import HTTPException
+
+    from s2p import api
+
+    monkeypatch.setitem(api.STATE, "store", object())
+    monkeypatch.delenv("READER_URL", raising=False)
+    with pytest.raises(HTTPException) as e:
+        api.api_ask_base(api.AskBase(text="сколько мы должны"))
+    assert e.value.status_code == 503
+
+
+def test_bracket_after_the_query_is_dropped():
+    """Маленькая модель иногда ставит после запроса лишнюю скобку от JSON."""
+    assert safe("select 1 as x}") == "select 1 as x"
+
+
 def test_safe_sql():
     assert safe("select sum(hold) from payments;") == "select sum(hold) from payments" and safe("select 'drop' as x")

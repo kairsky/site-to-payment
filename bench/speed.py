@@ -37,7 +37,7 @@ def call(f, mode):
     s = j["choices"][0]["message"]["content"]
     dt = time.time() - t0
     try:
-        d = Doc.model_validate(json.loads(re.search(r"\{.*\}", s, re.S)[0]))
+        Doc.model_validate(json.loads(re.search(r"\{.*\}", s, re.S)[0]))
         ok = "ок"
     except Exception as e:
         ok = repr(e)[:160]

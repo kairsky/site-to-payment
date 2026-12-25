@@ -18,7 +18,7 @@ from openpyxl import load_workbook
 from PIL import Image
 
 from s2p.ask import ASK_ME, answer
-from s2p.checks import check, place, same_doc
+from s2p.checks import place, same_doc
 from s2p.day import Day
 from s2p.export import bank_1c
 from s2p.hear import hear
